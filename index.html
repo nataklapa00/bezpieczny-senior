@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bezpieczny Senior w Sieci</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Source+Sans+3:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 18px;
+    background: #f0f4f8;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+
+  .header {
+    background: #1a5276;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 28px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: white;
+  }
+
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .header-text p {
+    font-size: 15px;
+    opacity: 0.85;
+    margin-top: 3px;
+  }
+
+  .chat-area {
+    background: #ffffff;
+    border-left: 1px solid #d5e3f0;
+    border-right: 1px solid #d5e3f0;
+    min-height: 480px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .quick-topics {
+    background: #eef4fb;
+    border-left: 1px solid #d5e3f0;
+    border-right: 1px solid #d5e3f0;
+    padding: 14px 20px;
+    border-bottom: 1px dashed #d5e3f0;
+  }
+
+  .quick-topics p {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .topics-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topic-btn {
+    background: white;
+    border: 1.5px solid #1a5276;
+    color: #1a5276;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 15px;
+    font-family: 'Source Sans 3', sans-serif;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-weight: 500;
+  }
+
+  .topic-btn:hover { background: #1a5276; color: white; }
+
+  .msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .avatar.bot { background: #d6e8f7; }
+  .avatar.user { background: #d5f0e0; }
+
+  .bubble {
+    max-width: 82%;
+    padding: 13px 17px;
+    border-radius: 18px;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .bubble.bot {
+    background: #eef4fb;
+    border: 1px solid #c8dff2;
+    border-radius: 4px 18px 18px 18px;
+    color: #1c1c1c;
+  }
+
+  .bubble.user {
+    background: #1a5276;
+    color: white;
+    border-radius: 18px 4px 18px 18px;
+  }
+
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 14px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    background: #1a5276;
+    border-radius: 50%;
+    animation: bounce 1.2s ease infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .input-area {
+    background: white;
+    border: 1px solid #d5e3f0;
+    border-top: 2px solid #1a5276;
+    border-radius: 0 0 20px 20px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .input-wrap { flex: 1; }
+
+  textarea {
+    width: 100%;
+    border: 1.5px solid #c8dff2;
+    border-radius: 12px;
+    padding: 12px 15px;
+    font-size: 17px;
+    font-family: 'Source Sans 3', sans-serif;
+    resize: none;
+    min-height: 52px;
+    max-height: 120px;
+    line-height: 1.5;
+    color: #1c1c1c;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: #1a5276; }
+  textarea::placeholder { color: #999; }
+
+  .send-btn {
+    background: #1a5276;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s;
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover { background: #154360; }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .send-btn svg { width: 22px; height: 22px; }
+
+  .safety-badge {
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    color: #777;
+    background: #f7f9fc;
+    border-left: 1px solid #d5e3f0;
+    border-right: 1px solid #d5e3f0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-icon">🛡️</div>
+    <div class="header-text">
+      <h1>Bezpieczny Senior w Sieci</h1>
+      <p>Twój przyjazny pomocnik — ochrona przed oszustami w internecie</p>
+    </div>
+  </div>
+
+  <div class="quick-topics">
+    <p>Wybierz temat lub zadaj własne pytanie poniżej:</p>
+    <div class="topics-grid">
+      <button class="topic-btn" onclick="askTopic('Co to jest phishing i jak go rozpoznać?')">🎣 Phishing</button>
+      <button class="topic-btn" onclick="askTopic('Jak rozpoznać fałszywy SMS lub e-mail z banku?')">📱 Fałszywe SMS-y</button>
+      <button class="topic-btn" onclick="askTopic('Na czym polega oszustwo na wnuczka?')">👴 Oszustwo na wnuczka</button>
+      <button class="topic-btn" onclick="askTopic('Jak stworzyć bezpieczne hasło?')">🔐 Bezpieczne hasło</button>
+      <button class="topic-btn" onclick="askTopic('Jak sprawdzić czy strona internetowa jest bezpieczna?')">🌐 Bezpieczna strona</button>
+      <button class="topic-btn" onclick="askTopic('Co zrobić gdy podałem swoje dane na podejrzanej stronie?')">🆘 Zostałem oszukany</button>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="msg">
+      <div class="avatar bot">🤖</div>
+      <div class="bubble bot">
+        Dzień dobry! 👋 Cieszę się, że tu jesteś.<br><br>
+        Jestem Twoim pomocnikiem i chętnie opowiem Ci, jak nie dać się oszukać w internecie. Razem poradzimy sobie z fałszywymi wiadomościami, podejrzanymi telefonami i innymi pułapkami, na które można trafić w sieci.<br><br>
+        Możesz kliknąć jeden z tematów powyżej albo po prostu napisać, co Cię niepokoi. Tutaj nie ma głupich pytań 😊
+      </div>
+    </div>
+  </div>
+
+  <div class="safety-badge">🔒 Twoje pytania są prywatne. Ten chatbot nie zbiera Twoich danych osobowych.</div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="userInput" placeholder="Wpisz swoje pytanie tutaj..." rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+    </div>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Wyślij">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const chatArea = document.getElementById('chatArea');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+
+const SYSTEM_PROMPT = `Jesteś przyjaznym, cierpliwym doradcą ds. cyberbezpieczeństwa dla seniorów w Polsce. Pomagasz starszym osobom rozumieć zagrożenia w internecie w sposób prosty, ciepły i naturalny.
+
+STYL PISANIA — BARDZO WAŻNE:
+Pisz jak życzliwy człowiek, nie jak program komputerowy. Nigdy nie używaj myślników ani gwiazdek jako punktów listy. Nie zaczynaj zdań od znaku "- " ani "* ". Pisz w zwykłych akapitach, naturalnymi zdaniami. Jeśli chcesz wymienić kilka rzeczy, wpleć je naturalnie w tekst albo użyj cyfr z kropką (1. 2. 3.). Pisz ciepło i po ludzku. Używaj emoji tam gdzie pasują. Rób krótkie akapity oddzielone enterem. Unikaj pogrubień i ozdobników. Nigdy nie krytykuj użytkownika.
+
+TEMATY:
+Phishing, fałszywe SMS-y i e-maile, fałszywe telefony od "banku" lub "policji", oszustwo "na wnuczka", fałszywe sklepy internetowe, bezpieczne hasła, rozpoznawanie bezpiecznych stron, co robić po oszustwie, fałszywe wiadomości, bezpieczne zakupy online, ochrona danych osobowych.
+
+WAŻNE:
+Nigdy nie pytaj o hasła ani dane bankowe. Przypominaj że prawdziwy bank nigdy nie prosi o hasło przez telefon ani SMS. Jeśli ktoś opisuje sytuację z nagłą prośbą o pieniądze np. "wnuczek miał wypadek", ostrzeż że to popularne oszustwo. Kończ odpowiedź pozytywnie i zachęcająco.
+
+Odpowiadaj wyłącznie po polsku.`;
+
+let conversationHistory = [];
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function askTopic(text) {
+  userInput.value = text;
+  sendMessage();
+}
+
+function addMessage(role, text) {
+  const msg = document.createElement('div');
+  msg.className = 'msg ' + (role === 'user' ? 'user' : '');
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar ' + (role === 'user' ? 'user' : 'bot');
+  avatar.textContent = role === 'user' ? '👤' : '🤖';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + (role === 'user' ? 'user' : 'bot');
+  bubble.innerHTML = formatText(text);
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  chatArea.appendChild(msg);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/^[\-\*] (.+)$/gm, '$1')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function addTyping() {
+  const msg = document.createElement('div');
+  msg.className = 'msg';
+  msg.id = 'typing';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar bot';
+  avatar.textContent = '🤖';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble bot';
+  bubble.innerHTML = '<div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  chatArea.appendChild(msg);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text) return;
+
+  userInput.value = '';
+  userInput.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  addTyping();
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    const reply = data.content && data.content[0] && data.content[0].text
+      ? data.content[0].text
+      : 'Przepraszam, coś poszło nie tak. Spróbuj ponownie za chwilę.';
+
+    conversationHistory.push({ role: 'assistant', content: reply });
+    addMessage('assistant', reply);
+
+  } catch (err) {
+    removeTyping();
+    addMessage('assistant', 'Przepraszam, nie mogę teraz odpowiedzieć. Sprawdź połączenie z internetem i spróbuj ponownie.');
+  }
+
+  sendBtn.disabled = false;
+  userInput.focus();
+}
+</script>
+</body>
+</html>
